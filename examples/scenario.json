@@ -1,0 +1,12 @@
+{
+  "baseline": {
+    "a.txt": "old",
+    "b.txt": "remove",
+    "untouched.txt": "same"
+  },
+  "changes": {
+    "a.txt": "new",
+    "b.txt": null,
+    "nested/c.txt": "added"
+  }
+}
