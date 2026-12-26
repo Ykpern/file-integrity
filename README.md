@@ -8,20 +8,28 @@ A file integrity baseline makes filesystem changes auditable even when timestamp
 
 The scanner hashes file bytes with SHA-256 and compares a new inventory to a baseline. The independent Merkle manifest hashes names and content at the leaves and combines adjacent digests into a root; changed leaves identify the affected names, while an unchanged file retains its digest.
 
+### Merkle manifest construction
+
+The independent integrity check constructs roots from sorted filename/content leaves, then compares the leaf maps to identify changed and unchanged paths.
+
 ```mermaid
 flowchart TD
-    A["Baseline and file changes"]
-    B["Scan and compare hashes"]
-    C["Build Merkle manifest roots"]
-    D["Evidence and changed paths"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Baseline file map"] --> B["Apply added, replaced and removed values"]
+    A --> C["Hash sorted baseline leaves"]
+    B --> D["Hash sorted current leaves"]
+    C --> E["Initialize baseline tree independently"]
+    D --> F["Initialize current tree independently"]
+    E --> G{"Current tree has multiple nodes at level?"}
+    F --> G
+    G -->|Yes| H["Duplicate odd tail and hash adjacent pairs"]
+    H --> G
+    G -->|No| I["Record root for each manifest"]
+    C --> J["Compare baseline and current leaf maps"]
+    D --> J
+    J --> K["Changed and unchanged paths"]
+    I --> L["Integrity evidence"]
+    K --> L
 ```
-
-The two branches use the same input. `merkle_manifest.py` contributes its own findings to the report assembled by `integrity_audit.py`, so the results can be inspected side by side.
 
 ## Getting started
 
